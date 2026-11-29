@@ -17,6 +17,9 @@ import external_assets
 
 SIZE = 36
 RDV_IMAGES = external_assets.ICONS_DIR
+# Hand-made item icons committed to the repo (36x36 PNGs named like the
+# generated ones, e.g. energy_tank.png). They replace the generated/fetched art.
+CUSTOM_ITEM_ICONS = Path(__file__).resolve().parent / "item_icons"
 
 # AP item name -> Randovania image basename (when it exists).
 RDV_ITEM_ART = {
@@ -120,6 +123,9 @@ def write_item_icons(out_dir: Path) -> dict[str, str]:
 
     def save(name: str, im: Image.Image) -> None:
         fn = name.lower().replace("+", "_plus").replace(" ", "_") + ".png"
+        custom = CUSTOM_ITEM_ICONS / fn
+        if custom.exists():
+            im = Image.open(custom).convert("RGBA")
         im.save(out_dir / fn)
         paths[name] = f"images/items/{fn}"
 
