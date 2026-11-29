@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "package_version": "0.2.0",
+      "download_url": "https://github.com/JuntahMolokai/dread_ap_poptracker/releases/download/0.2.0/metroid_dread_ap_map-0.2.0.zip",
+      "sha256": "b74b6249d39f5571d2dea5e993f17b1259fb466e81b213d2b042bcf0c562d3a0",
+      "changelog": [
+        "Fix progressive items when a tier was already owned from the start kit: the tracker now grants the first tier you don't have, like the game (e.g. Space Jump after one Progressive Spin).",
+        "New icons for Energy Tank, Energy Part, Missile Tank, Missile+ Tank, Power Bomb Tank and Slide."
+      ]
+    },
+    {
       "package_version": "0.1.0",
       "download_url": "https://github.com/JuntahMolokai/dread_ap_poptracker/releases/download/0.1.0/metroid_dread_ap_map-0.1.0.zip",
       "sha256": "dbb615c6885c0c69760e78adde79afc4c6e38003112a4c6b84896ad8464e3404",
