@@ -279,6 +279,37 @@ def main() -> int:
     print("plasma tier active:", g.Tracker.FindObjectForCode(g.Tracker, "plasma_beam").Active,
           " wave tier:", g.Tracker.FindObjectForCode(g.Tracker, "wave_beam").Active,
           " dna overlay:", g.Tracker.FindObjectForCode(g.Tracker, "metroid_dna").Overlay)
+    # Progressive parsing: every progressive group, replayed the way PopTracker
+    # does on connect (Clear, then items from index 0), twice (resync = Clear again).
+    prog = [it for it in item_ids if it.get("progression_tiers")]
+    for rnd in range(2):
+        g.Archipelago.handlers["Clear"](to_lua(L, slot))
+        i = 0
+        for it in prog:
+            for _ in it["progression_tiers"]:
+                g.Archipelago.handlers["Item"](i, it["ap_id"], it["name"], 1)
+                i += 1
+        for it in prog:
+            for tier in it["progression_tiers"]:
+                code = g.PACK_DATA.item_codes_by_name[tier]
+                if not g.Tracker.FindObjectForCode(g.Tracker, code).Active:
+                    errors += 1
+                    print(f"  ERROR: {it['name']} did not activate {tier} (round {rnd})")
+    # Start-kit tier 1s arrive as plain tier items; the first progressive copy
+    # must then grant tier 2 (what the game does), not re-grant tier 1.
+    g.Archipelago.handlers["Clear"](to_lua(L, slot))
+    for i, (nm, code) in enumerate([("Spin Boost", "spin_boost"), ("Bomb", "bomb"),
+                                    ("Charge Beam", "charge_beam")]):
+        g.Archipelago.handlers["Item"](i, by_name[nm], nm, 1)
+    for i, nm in enumerate(["Progressive Spin", "Progressive Bomb",
+                            "Progressive Charge Beam"], start=3):
+        g.Archipelago.handlers["Item"](i, by_name[nm], nm, 1)
+    for code in ("space_jump", "cross_bomb", "diffusion_beam"):
+        if not g.Tracker.FindObjectForCode(g.Tracker, code).Active:
+            errors += 1
+            print(f"  ERROR: start-kit tier 1 + one progressive did not activate {code}")
+    print("progressive replay checked:", [it["name"] for it in prog])
+
     g.Archipelago.handlers["Location"](31154, "x")
     sec = g.Tracker.FindObjectForCode(g.Tracker, g.PACK_DATA.location_paths[31154])
     print("location cleared:", sec.AvailableChestCount == 0)

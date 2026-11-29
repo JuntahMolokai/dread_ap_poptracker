@@ -189,15 +189,22 @@ function OnItem(index, item_id, item_name, player_number)
             obj.AcquiredCount = obj.AcquiredCount + 1
         end
     elseif row.kind == "progressive" then
-        -- World.collect: the k-th copy of a progressive grants the k-th tier.
+        -- The game (randomizer_powerup.lua HandlePickupResources) grants the
+        -- first tier the player does not already own, so a tier that arrived
+        -- on its own (e.g. the start-area kit's Spin Boost / Bomb / Charge
+        -- Beam) is skipped. Mirror that, not "k-th copy = k-th tier".
         local k = (PROG_COUNT[row.name] or 0) + 1
         PROG_COUNT[row.name] = k
-        local code = row.tiers[k]
-        if code then
+        local chosen
+        for _, code in ipairs(row.tiers) do
             local obj = Tracker:FindObjectForCode(code)
-            if obj then
-                obj.Active = true
+            if obj and not obj.Active then
+                chosen = obj
+                break
             end
+        end
+        if chosen then
+            chosen.Active = true
         end
     end
 end
